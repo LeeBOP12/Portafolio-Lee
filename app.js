@@ -1,6 +1,127 @@
 const nav = document.querySelector('.nav-links');
 const menuToggle = document.querySelector('.menu-toggle');
 
+const heroName = document.querySelector('.hero-name');
+const heroNameLetters = [...document.querySelectorAll('.hero-name-letter')];
+const heroNameCursor = document.querySelector('.hero-typing-cursor');
+const reducedMotionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+let soundEnabled = false;
+let typingTimer;
+let typingAudioContext;
+let keyboardNoiseBuffer;
+
+function getTypingAudioContext() {
+  const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextConstructor) return null;
+  typingAudioContext ||= new AudioContextConstructor();
+  if (!keyboardNoiseBuffer) {
+    const sampleRate = typingAudioContext.sampleRate;
+    keyboardNoiseBuffer = typingAudioContext.createBuffer(1, Math.ceil(sampleRate * 0.035), sampleRate);
+    const samples = keyboardNoiseBuffer.getChannelData(0);
+    for (let sample = 0; sample < samples.length; sample += 1) {
+      samples[sample] = Math.random() * 2 - 1;
+    }
+  }
+  return typingAudioContext;
+}
+
+function playKeyboardTap() {
+  if (!soundEnabled || !typingAudioContext || !keyboardNoiseBuffer) return;
+  const now = typingAudioContext.currentTime;
+  const source = typingAudioContext.createBufferSource();
+  const filter = typingAudioContext.createBiquadFilter();
+  const envelope = typingAudioContext.createGain();
+  source.buffer = keyboardNoiseBuffer;
+  filter.type = 'bandpass';
+  filter.frequency.value = 1850 + Math.random() * 550;
+  filter.Q.value = 0.72;
+  envelope.gain.setValueAtTime(0.0001, now);
+  envelope.gain.exponentialRampToValueAtTime(0.014, now + 0.003);
+  envelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+  source.connect(filter);
+  filter.connect(envelope);
+  envelope.connect(typingAudioContext.destination);
+  source.start(now);
+  source.stop(now + 0.04);
+}
+
+function showCompleteName() {
+  window.clearTimeout(typingTimer);
+  heroName?.classList.remove('is-typing');
+  heroNameLetters.forEach((letter) => letter.classList.add('is-written'));
+  if (heroNameCursor) heroNameCursor.hidden = true;
+}
+
+function startNameWriting(withSound = false) {
+  if (!heroName || !heroNameCursor || !heroNameLetters.length) return;
+  window.clearTimeout(typingTimer);
+  heroNameLetters.forEach((letter) => letter.classList.remove('is-written'));
+  heroName.classList.add('is-typing');
+  heroNameCursor.hidden = true;
+
+  if (reducedMotionPreference.matches) {
+    showCompleteName();
+    if (withSound && soundEnabled) {
+      let soundIndex = 0;
+      const playNextTap = () => {
+        if (!soundEnabled || soundIndex >= heroNameLetters.length) return;
+        playKeyboardTap();
+        soundIndex += 1;
+        typingTimer = window.setTimeout(playNextTap, 86);
+      };
+      playNextTap();
+    }
+    return;
+  }
+
+  let letterIndex = 0;
+  const writeNextLetter = () => {
+    if (letterIndex >= heroNameLetters.length) {
+      typingTimer = window.setTimeout(() => { heroNameCursor.hidden = true; }, 900);
+      return;
+    }
+    const letter = heroNameLetters[letterIndex++];
+    letter.classList.add('is-written');
+    letter.after(heroNameCursor);
+    heroNameCursor.hidden = false;
+    if (withSound && soundEnabled) playKeyboardTap();
+    typingTimer = window.setTimeout(writeNextLetter, 86);
+  };
+  writeNextLetter();
+}
+
+if (heroName && heroNameCursor && heroNameLetters.length) {
+  if (reducedMotionPreference.matches) showCompleteName();
+  else startNameWriting(false);
+  reducedMotionPreference.addEventListener('change', (event) => {
+    if (event.matches) showCompleteName();
+  });
+}
+
+let soundUnlocked = false;
+let soundResumePending = false;
+function enableSoundFromUserGesture() {
+  if (soundUnlocked || soundResumePending) return;
+  const context = getTypingAudioContext();
+  if (!context) {
+    soundUnlocked = true;
+    document.removeEventListener('pointerdown', enableSoundFromUserGesture, true);
+    document.removeEventListener('keydown', enableSoundFromUserGesture, true);
+    return;
+  }
+  soundResumePending = true;
+  context.resume().then(() => {
+    soundResumePending = false;
+    if (context.state !== 'running' || soundUnlocked) return;
+    soundUnlocked = true;
+    soundEnabled = true;
+    document.removeEventListener('pointerdown', enableSoundFromUserGesture, true);
+    document.removeEventListener('keydown', enableSoundFromUserGesture, true);
+    startNameWriting(true);
+  }).catch(() => { soundResumePending = false; });
+}
+document.addEventListener('pointerdown', enableSoundFromUserGesture, { capture: true });
+document.addEventListener('keydown', enableSoundFromUserGesture, { capture: true });
 menuToggle.addEventListener('click', () => {
   const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
   menuToggle.setAttribute('aria-expanded', String(!isOpen));

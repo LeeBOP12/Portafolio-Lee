@@ -38,7 +38,7 @@ body,button,input,textarea,select{font-family:"Manrope",sans-serif}
 .hero h1{animation:hero-name-rise .9s cubic-bezier(.22,.72,.25,1) both}
 @keyframes hero-name-rise{from{transform:translateY(8px)}to{transform:translateY(0)}}
 .hero-network{fill:none;opacity:.7}
-.hero-network path{fill:none;stroke:rgba(133,166,255,.48);stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:hero-network-write 735ms cubic-bezier(.2,.72,.28,1) 0s forwards}
+.hero-network path{fill:none;stroke:rgba(133,166,255,.48);stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:hero-network-write 5s cubic-bezier(.2,.72,.28,1) 0s forwards}
 .hero-network circle{fill:#85A6FF;stroke:none;opacity:.82}
 @keyframes hero-network-write{to{stroke-dashoffset:0}}
 .field-icon{width:54px;height:54px;stroke:#A8BEFF;stroke-width:1.85;opacity:.4;filter:drop-shadow(0 0 12px rgba(49,91,230,.28))}
@@ -46,20 +46,43 @@ body,button,input,textarea,select{font-family:"Manrope",sans-serif}
 @media(max-width:700px){.hero-network{opacity:.4}.hero-network path{stroke-width:1.15}.field-icon{stroke-width:1.8}.field-code{width:44px;height:44px;opacity:.24}.field-database{width:42px;height:42px;opacity:.26}.field-network{width:40px;height:40px;opacity:.23}.field-server{width:44px;height:44px;opacity:.26}}
 @media(prefers-reduced-motion:reduce){.hero h1,.hero-network path{animation:none;transform:none;stroke-dashoffset:0}}
 
-/* Botón GitHub y escritura del nombre */
+/* Firma, escritura y animaciones independientes del Inicio */
 .site-header .nav-github{justify-self:end;width:auto;height:40px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 13px;border:1px solid rgba(245,247,251,.2);border-radius:11px;background:rgba(255,255,255,.035);color:#F5F7FB;font:600 13px/1 "Manrope",sans-serif;transition:color .2s ease,border-color .2s ease,background-color .2s ease}
 .site-header .nav-github img{display:block;width:18px;height:18px;filter:invert(1);opacity:.92;transition:filter .2s ease,opacity .2s ease}
 .site-header .nav-github:hover{border-color:#85A6FF;background:rgba(49,91,230,.14);color:#AFC2FF}
 .site-header .nav-github:hover img{filter:invert(69%) sepia(30%) saturate(954%) hue-rotate(192deg) brightness(105%);opacity:1}
-.site-header .nav-github:disabled{cursor:not-allowed;color:#F5F7FB}
-.site-header .nav-github:disabled:hover{border-color:#85A6FF;background:rgba(49,91,230,.1);color:#AFC2FF}
 .site-header .nav-github:focus-visible{outline:3px solid #85A6FF;outline-offset:4px}
 @media(max-width:900px){.site-header .nav-github{padding-inline:10px;gap:7px;font-size:12px}.site-header .nav-github img{width:17px;height:17px}}
 @media(max-width:700px){.site-header .nav-github{width:auto;height:36px;padding-inline:9px;gap:6px;border-radius:10px;font-size:12px}.site-header .nav-github img{width:16px;height:16px}}
 .hero h1{animation:none;transform:none}
 .hero .hero-name{display:inline}
-.hero .hero-name-letter{display:inline-block;opacity:1;transform:translateY(0);clip-path:inset(0 100% 0 0);animation:hero-name-write 150ms cubic-bezier(.2,.72,.28,1) calc(var(--wave-index)*65ms) both}
+.hero .hero-name-letter{display:inline-block;visibility:visible;opacity:1;clip-path:none;animation:none;transform:none;color:#F5F7FA}
 .hero .hero-name-letter.is-initial{color:#85A6FF}
+.hero .hero-name.is-typing .hero-name-letter:not(.is-written){visibility:hidden}
+.hero .hero-name.is-typing .hero-name-letter.is-written{visibility:visible}
 .hero .hero-name-space{display:inline-block;width:.24em;transform:none;animation:none}
-@keyframes hero-name-write{from{clip-path:inset(0 100% 0 0);transform:translateY(3px)}to{clip-path:inset(0);transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){.site-header .nav-github,.site-header .nav-github img{transition:none}.hero .hero-name-letter{animation:none;clip-path:none;transform:none}}
+.hero-typing-cursor{display:inline-block;width:2px;height:.78em;margin-left:.055em;vertical-align:-.06em;background:#85A6FF;animation:hero-caret-blink .58s steps(1,end) 4}
+.hero-typing-cursor[hidden]{display:none}
+@keyframes hero-caret-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.hero-network{fill:none;opacity:.7}
+.hero-network path{fill:none;stroke:rgba(133,166,255,.48);stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:hero-network-write 5s cubic-bezier(.2,.72,.28,1) 0s 1 both}
+@keyframes hero-network-write{to{stroke-dashoffset:0}}
+.field-icon{width:54px;height:54px;stroke:#A8BEFF;stroke-width:1.85;opacity:.4;filter:drop-shadow(0 0 12px rgba(49,91,230,.28));animation:hero-field-drift 7.2s ease-in-out 0s 2 both}
+.field-code{width:60px;height:60px;opacity:.42;animation-duration:6.9s}
+.field-database{width:56px;height:56px;opacity:.46;animation-duration:7.4s;animation-delay:.18s}
+.field-network{width:52px;height:52px;opacity:.4;animation-duration:7.8s;animation-delay:.32s}
+.field-server{width:58px;height:58px;opacity:.44;animation-duration:8.2s;animation-delay:.44s}
+.field-computer{width:54px;height:54px;opacity:.32;animation-duration:8.6s;animation-delay:.56s}
+.field-mobile{width:48px;height:48px;opacity:.34;animation-duration:7.6s;animation-delay:.7s}
+.field-process{width:48px;height:48px;opacity:.3;animation-duration:8.4s;animation-delay:.84s}
+@keyframes hero-field-drift{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-5px,0)}}
+.hero-network circle{transform-box:fill-box;transform-origin:center;animation:hero-node-drift 5.8s ease-in-out 0s 2 both}
+.hero-network circle:nth-child(1){animation-delay:.1s}
+.hero-network circle:nth-child(2){animation-delay:.25s}
+.hero-network circle:nth-child(3){animation-delay:.4s}
+.hero-network circle:nth-child(4){animation-delay:.55s}
+.hero-network circle:nth-child(5){animation-delay:.7s}
+.hero-network circle:nth-child(6){animation-delay:.85s}
+@keyframes hero-node-drift{0%,100%{opacity:.58;transform:scale(1)}50%{opacity:.92;transform:scale(1.2)}}
+@media(max-width:700px){.field-icon{width:40px;height:40px}.field-code{width:44px;height:44px}.field-database{width:42px;height:42px}.field-network{width:40px;height:40px}.field-server{width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){.site-header .nav-github,.site-header .nav-github img{transition:none}.hero .hero-name-letter{visibility:visible;clip-path:none;animation:none;transform:none;color:#F5F7FA}.hero .hero-name-letter.is-initial{color:#85A6FF}.hero-typing-cursor{display:none;animation:none}.hero-network path,.hero-network circle,.field-icon{animation:none;transform:none;opacity:.82}}
