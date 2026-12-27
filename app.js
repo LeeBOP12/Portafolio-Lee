@@ -6,6 +6,9 @@ const heroNameLetters = [...document.querySelectorAll('.hero-name-letter')];
 const heroNameCursor = document.querySelector('.hero-typing-cursor');
 const reducedMotionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 let soundEnabled = false;
+let soundUnlocked = false;
+let soundResumePending = false;
+let typingStarted = false;
 let typingTimer;
 let typingAudioContext;
 let keyboardNoiseBuffer;
@@ -49,42 +52,38 @@ function showCompleteName() {
   window.clearTimeout(typingTimer);
   heroName?.classList.remove('is-typing');
   heroNameLetters.forEach((letter) => letter.classList.add('is-written'));
-  if (heroNameCursor) heroNameCursor.hidden = true;
+  heroNameCursor?.classList.remove('is-visible');
 }
 
-function startNameWriting(withSound = false) {
-  if (!heroName || !heroNameCursor || !heroNameLetters.length) return;
-  window.clearTimeout(typingTimer);
-  heroNameLetters.forEach((letter) => letter.classList.remove('is-written'));
-  heroName.classList.add('is-typing');
-  heroNameCursor.hidden = true;
+function positionNameCursor(letter) {
+  if (!heroName || !heroNameCursor || !letter) return;
+  const nameBounds = heroName.getBoundingClientRect();
+  const letterBounds = letter.getBoundingClientRect();
+  const cursorHeight = heroNameCursor.getBoundingClientRect().height;
+  heroNameCursor.style.left = `${letterBounds.right - nameBounds.left}px`;
+  heroNameCursor.style.top = `${letterBounds.top - nameBounds.top + (letterBounds.height - cursorHeight) / 2}px`;
+}
 
+function startNameWriting() {
+  if (!heroName || !heroNameCursor || !heroNameLetters.length || typingStarted) return;
+  typingStarted = true;
   if (reducedMotionPreference.matches) {
     showCompleteName();
-    if (withSound && soundEnabled) {
-      let soundIndex = 0;
-      const playNextTap = () => {
-        if (!soundEnabled || soundIndex >= heroNameLetters.length) return;
-        playKeyboardTap();
-        soundIndex += 1;
-        typingTimer = window.setTimeout(playNextTap, 86);
-      };
-      playNextTap();
-    }
     return;
   }
-
+  heroName.classList.add('is-typing');
   let letterIndex = 0;
   const writeNextLetter = () => {
     if (letterIndex >= heroNameLetters.length) {
-      typingTimer = window.setTimeout(() => { heroNameCursor.hidden = true; }, 900);
+      heroName.classList.remove('is-typing');
+      typingTimer = window.setTimeout(() => heroNameCursor.classList.remove('is-visible'), 650);
       return;
     }
     const letter = heroNameLetters[letterIndex++];
     letter.classList.add('is-written');
-    letter.after(heroNameCursor);
-    heroNameCursor.hidden = false;
-    if (withSound && soundEnabled) playKeyboardTap();
+    positionNameCursor(letter);
+    heroNameCursor.classList.add('is-visible');
+    if (soundEnabled) playKeyboardTap();
     typingTimer = window.setTimeout(writeNextLetter, 86);
   };
   writeNextLetter();
@@ -92,14 +91,12 @@ function startNameWriting(withSound = false) {
 
 if (heroName && heroNameCursor && heroNameLetters.length) {
   if (reducedMotionPreference.matches) showCompleteName();
-  else startNameWriting(false);
+  else startNameWriting();
   reducedMotionPreference.addEventListener('change', (event) => {
     if (event.matches) showCompleteName();
   });
 }
 
-let soundUnlocked = false;
-let soundResumePending = false;
 function enableSoundFromUserGesture() {
   if (soundUnlocked || soundResumePending) return;
   const context = getTypingAudioContext();
@@ -117,7 +114,6 @@ function enableSoundFromUserGesture() {
     soundEnabled = true;
     document.removeEventListener('pointerdown', enableSoundFromUserGesture, true);
     document.removeEventListener('keydown', enableSoundFromUserGesture, true);
-    startNameWriting(true);
   }).catch(() => { soundResumePending = false; });
 }
 document.addEventListener('pointerdown', enableSoundFromUserGesture, { capture: true });
