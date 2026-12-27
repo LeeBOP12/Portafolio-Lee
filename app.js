@@ -221,7 +221,7 @@ window.addEventListener('pageshow', updateActiveNavigation);
 updateActiveNavigation();
 
 if ('IntersectionObserver' in window) {
-  const revealItems = document.querySelectorAll('.section-heading, .about-copy, .about-highlights, .project-card, .tool-group, .learning-strip, .contact-main');
+  const revealItems = document.querySelectorAll('.section-heading, .about-copy, .about-avatar, .about-highlights, .project-card, .tool-group, .learning-strip, .contact-main');
   revealItems.forEach((item) => item.classList.add('reveal'));
   const revealObserver = new IntersectionObserver((entries, observer) => {
     entries.forEach((entry) => {
