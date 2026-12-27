@@ -33,3 +33,33 @@ body,button,input,textarea,select{font-family:"Manrope",sans-serif}
 @media(max-width:700px){html{scroll-padding-top:92px}.site-header{inset:10px 0 auto}.site-header .nav{width:calc(100% - 28px);min-height:58px;padding:0 15px;grid-template-columns:1fr auto auto;gap:12px;border-radius:16px}.brand{font-size:28px}.nav-github{width:36px;height:36px}.nav-github img{width:20px;height:20px}.menu-toggle{display:flex;grid-column:2;grid-row:1;width:42px;height:42px;flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:0;border:1px solid rgba(255,255,255,.12);border-radius:11px;background:transparent;color:white;cursor:pointer}.menu-toggle span{display:block;width:17px;height:1.5px;background:#F5F7FB;transition:transform .2s ease}.menu-toggle[aria-expanded=true] span:first-child{transform:translateY(3.25px) rotate(45deg)}.menu-toggle[aria-expanded=true] span:last-child{transform:translateY(-3.25px) rotate(-45deg)}.nav-links{position:absolute;top:calc(100% + 8px);left:0;right:0;display:none;align-items:stretch;gap:0;padding:8px;border:1px solid rgba(255,255,255,.1);border-radius:15px;background:rgba(16,23,37,.97);box-shadow:0 18px 40px rgba(2,8,19,.28);backdrop-filter:blur(18px)}.nav-links.is-open{display:flex;flex-direction:column}.nav-links a{padding:12px 13px;font-size:15px}.nav-links a.is-current:after{left:auto;right:14px;bottom:50%;width:7px;height:7px;transform:translateY(50%);border-radius:50%}.hero.section-dark{min-height:100svh;padding:118px 0 64px}.hero-layout{min-height:0}.hero-copy{width:100%}.hero-role{max-width:320px;margin:0 auto 20px;font-size:17px;line-height:1.45}.hero h1{font-size:clamp(49px,12.3vw,78px);letter-spacing:-.08em}.hero-description{max-width:440px;margin:22px auto 26px;font-size:17px}.hero-actions{gap:10px}.hero-actions .button{min-height:48px;padding-inline:16px;font-size:15px}.hero-mesh{inset:37% -50% -24%;background-size:45px 45px;opacity:.33}.hero-network{opacity:.3}.field-icon{width:34px;height:34px}.field-code{left:4%;top:23%;width:38px;height:38px;opacity:.13}.field-database{right:5%;top:24%;width:36px;height:36px;opacity:.15}.field-network{left:8%;bottom:15%;width:34px;height:34px;opacity:.14}.field-server{right:8%;bottom:14%;width:39px;height:39px;opacity:.15}.field-computer,.field-mobile,.field-process{display:none}}
 @media(max-width:390px){.hero h1{font-size:clamp(43px,11.6vw,49px)}.hero-actions{flex-direction:column;align-items:center}.hero-actions .button{width:min(100%,240px)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-name>span{animation:none;opacity:1;transform:none}.button,.nav-links a,.menu-toggle span{transition:none}}
+
+/* Ajustes de movimiento y contraste limitados a Inicio */
+.hero h1{animation:hero-name-rise .9s cubic-bezier(.22,.72,.25,1) both}
+@keyframes hero-name-rise{from{transform:translateY(8px)}to{transform:translateY(0)}}
+.hero-network{fill:none;opacity:.7}
+.hero-network path{fill:none;stroke:rgba(133,166,255,.48);stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:hero-network-write 735ms cubic-bezier(.2,.72,.28,1) 0s forwards}
+.hero-network circle{fill:#85A6FF;stroke:none;opacity:.82}
+@keyframes hero-network-write{to{stroke-dashoffset:0}}
+.field-icon{width:54px;height:54px;stroke:#A8BEFF;stroke-width:1.85;opacity:.4;filter:drop-shadow(0 0 12px rgba(49,91,230,.28))}
+.field-code{width:60px;height:60px;opacity:.42}.field-database{width:56px;height:56px;opacity:.46}.field-network{width:52px;height:52px;opacity:.4}.field-server{width:58px;height:58px;opacity:.44}.field-computer{width:54px;height:54px;opacity:.32}.field-mobile{width:48px;height:48px;opacity:.34}.field-process{width:48px;height:48px;opacity:.3}
+@media(max-width:700px){.hero-network{opacity:.4}.hero-network path{stroke-width:1.15}.field-icon{stroke-width:1.8}.field-code{width:44px;height:44px;opacity:.24}.field-database{width:42px;height:42px;opacity:.26}.field-network{width:40px;height:40px;opacity:.23}.field-server{width:44px;height:44px;opacity:.26}}
+@media(prefers-reduced-motion:reduce){.hero h1,.hero-network path{animation:none;transform:none;stroke-dashoffset:0}}
+
+/* Botón GitHub y escritura del nombre */
+.site-header .nav-github{justify-self:end;width:auto;height:40px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 13px;border:1px solid rgba(245,247,251,.2);border-radius:11px;background:rgba(255,255,255,.035);color:#F5F7FB;font:600 13px/1 "Manrope",sans-serif;transition:color .2s ease,border-color .2s ease,background-color .2s ease}
+.site-header .nav-github img{display:block;width:18px;height:18px;filter:invert(1);opacity:.92;transition:filter .2s ease,opacity .2s ease}
+.site-header .nav-github:hover{border-color:#85A6FF;background:rgba(49,91,230,.14);color:#AFC2FF}
+.site-header .nav-github:hover img{filter:invert(69%) sepia(30%) saturate(954%) hue-rotate(192deg) brightness(105%);opacity:1}
+.site-header .nav-github:disabled{cursor:not-allowed;color:#F5F7FB}
+.site-header .nav-github:disabled:hover{border-color:#85A6FF;background:rgba(49,91,230,.1);color:#AFC2FF}
+.site-header .nav-github:focus-visible{outline:3px solid #85A6FF;outline-offset:4px}
+@media(max-width:900px){.site-header .nav-github{padding-inline:10px;gap:7px;font-size:12px}.site-header .nav-github img{width:17px;height:17px}}
+@media(max-width:700px){.site-header .nav-github{width:auto;height:36px;padding-inline:9px;gap:6px;border-radius:10px;font-size:12px}.site-header .nav-github img{width:16px;height:16px}}
+.hero h1{animation:none;transform:none}
+.hero .hero-name{display:inline}
+.hero .hero-name-letter{display:inline-block;opacity:1;transform:translateY(0);clip-path:inset(0 100% 0 0);animation:hero-name-write 150ms cubic-bezier(.2,.72,.28,1) calc(var(--wave-index)*65ms) both}
+.hero .hero-name-letter.is-initial{color:#85A6FF}
+.hero .hero-name-space{display:inline-block;width:.24em;transform:none;animation:none}
+@keyframes hero-name-write{from{clip-path:inset(0 100% 0 0);transform:translateY(3px)}to{clip-path:inset(0);transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.site-header .nav-github,.site-header .nav-github img{transition:none}.hero .hero-name-letter{animation:none;clip-path:none;transform:none}}
