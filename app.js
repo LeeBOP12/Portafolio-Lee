@@ -1,5 +1,6 @@
 const nav = document.querySelector('.nav-links');
 const menuToggle = document.querySelector('.menu-toggle');
+const siteHeader = document.querySelector('.site-header');
 
 const heroName = document.querySelector('.hero-name');
 const heroNameLetters = [...document.querySelectorAll('.hero-name-letter')];
@@ -61,14 +62,73 @@ menuToggle.addEventListener('click', () => {
   menuToggle.setAttribute('aria-expanded', String(!isOpen));
   menuToggle.setAttribute('aria-label', isOpen ? 'Abrir menú' : 'Cerrar menú');
   nav.classList.toggle('is-open', !isOpen);
+  siteHeader.classList.toggle('menu-open', !isOpen);
+  siteHeader.classList.remove('is-hidden');
 });
 
 function closeMobileMenu({ returnFocus = false } = {}) {
   nav.classList.remove('is-open');
   menuToggle.setAttribute('aria-expanded', 'false');
   menuToggle.setAttribute('aria-label', 'Abrir menú');
+  siteHeader.classList.remove('menu-open');
   if (returnFocus) menuToggle.focus();
 }
+
+let lastHeaderScrollY = window.scrollY;
+let lastHeaderDirection = 0;
+let headerScrollQueued = false;
+
+function applyHeaderScrollState(direction = 0) {
+  const scrollY = window.scrollY;
+  const menuOpen = menuToggle.getAttribute('aria-expanded') === 'true';
+  const keyboardFocus = siteHeader.contains(document.activeElement);
+
+  if (menuOpen || keyboardFocus) {
+    siteHeader.classList.remove('is-hidden');
+    siteHeader.classList.toggle('is-compact', scrollY > 64);
+    return;
+  }
+
+  if (scrollY <= 64) {
+    siteHeader.classList.remove('is-hidden', 'is-compact');
+    return;
+  }
+
+  if (direction > 0) {
+    siteHeader.classList.add('is-hidden');
+    siteHeader.classList.remove('is-compact');
+  } else if (direction < 0) {
+    siteHeader.classList.remove('is-hidden');
+    siteHeader.classList.add('is-compact');
+  }
+}
+
+function scheduleHeaderScrollState() {
+  if (headerScrollQueued) return;
+  headerScrollQueued = true;
+  requestAnimationFrame(() => {
+    headerScrollQueued = false;
+    const scrollY = window.scrollY;
+    const delta = scrollY - lastHeaderScrollY;
+    if (Math.abs(delta) >= 3) lastHeaderDirection = Math.sign(delta);
+    applyHeaderScrollState(lastHeaderDirection);
+    lastHeaderScrollY = scrollY;
+  });
+}
+
+siteHeader.addEventListener('focusin', () => {
+  siteHeader.classList.remove('is-hidden');
+  siteHeader.classList.toggle('is-compact', window.scrollY > 64);
+});
+siteHeader.addEventListener('focusout', () => {
+  window.setTimeout(() => {
+    if (!siteHeader.contains(document.activeElement)) {
+      applyHeaderScrollState(lastHeaderDirection);
+    }
+  }, 0);
+});
+window.addEventListener('scroll', scheduleHeaderScrollState, { passive: true });
+applyHeaderScrollState(window.scrollY > 64 ? -1 : 0);
 
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') closeMobileMenu({ returnFocus: true });
@@ -80,105 +140,196 @@ nav.querySelectorAll('a').forEach((link) => {
   });
 });
 
-const filterButtons = [...document.querySelectorAll('.filter-button')];
-const projectCards = [...document.querySelectorAll('.project-card')];
-filterButtons.forEach((button) => {
-  button.addEventListener('click', () => {
-    if (button.disabled) return;
-    const selected = button.dataset.filter;
-    filterButtons.forEach((item) => {
-      const active = item === button;
-      item.classList.toggle('is-active', active);
-      item.setAttribute('aria-pressed', String(active));
-    });
-    projectCards.forEach((card) => {
-      card.hidden = selected !== 'todos' && card.dataset.category !== selected;
-    });
-  });
-});
+const projectCarousel = document.querySelector('[data-project-carousel]');
+if (projectCarousel) {
+  const projectTrack = projectCarousel.querySelector('[data-project-track]');
+  const projectSlides = [...projectTrack.querySelectorAll('[data-project-card]')];
+  const carouselControls = projectCarousel.querySelector('[data-carousel-controls]');
+  const carouselIndicators = projectCarousel.querySelector('[data-carousel-indicators]');
+  const previousProject = projectCarousel.querySelector('[data-carousel-previous]');
+  const nextProject = projectCarousel.querySelector('[data-carousel-next]');
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let projectIndicatorButtons = [];
+  let interactionPause = false;
+  let carouselVisible = false;
+  let autoplayTimer;
+  let interactionTimer;
+  let scrollAnimationFrame;
 
-const projectDetails = {
-  lhs: {
-    number: 'PROFESIONAL',
-    title: 'LHS NOVAINFRA S.A.C.',
-    type: 'Sitio web profesional',
-    problem: 'Por confirmar con el alcance del proyecto.',
-    solution: 'Sitio web publicado para LHS NOVAINFRA S.A.C.',
-    participation: 'Por confirmar.',
-    technologies: [],
-    visual: 'Vista conceptual; captura real pendiente.',
-    url: 'https://lhsnovainfra.com/'
-  },
-  sol: {
-    number: 'ACADÉMICO',
-    title: 'Sistema Sol de Shirán',
-    type: 'Sistema de gestión de reservas e ingresos',
-    problem: 'Alcance específico por confirmar.',
-    solution: 'Sistema académico para gestionar reservas e ingresos.',
-    participation: 'Por confirmar.',
-    technologies: [],
-    visual: 'Representación conceptual; captura real pendiente.'
-  },
-  ecommerce: {
-    number: 'ACADÉMICO',
-    title: 'Aplicación E-commerce con microservicios',
-    type: 'Aplicación de comercio electrónico',
-    problem: 'Por confirmar con los objetivos del proyecto.',
-    solution: 'Aplicación planteada con arquitectura de microservicios.',
-    participation: 'Por confirmar.',
-    technologies: [],
-    visual: 'Diagrama conceptual; arquitectura real pendiente de confirmar.'
+  const hasCarouselOverflow = () => projectTrack.scrollWidth > projectTrack.clientWidth + 2;
+  const clearAutoplay = () => window.clearTimeout(autoplayTimer);
+
+  function maxProjectStartIndex() {
+    const firstCard = projectSlides[0];
+    const trackStyle = getComputedStyle(projectTrack);
+    const gap = parseFloat(trackStyle.columnGap) || 0;
+    const step = firstCard.getBoundingClientRect().width + gap;
+    const maxScroll = Math.max(0, projectTrack.scrollWidth - projectTrack.clientWidth);
+    return step ? Math.round(maxScroll / step) : 0;
   }
-};
 
-const dialog = document.querySelector('.project-dialog');
-const dialogTitle = document.querySelector('#dialog-title');
-const dialogNumber = document.querySelector('#dialog-number');
-const dialogContent = document.querySelector('#dialog-content');
-const closeDialog = document.querySelector('.dialog-close');
-let lastOpenButton;
+  function buildIndicators() {
+    const count = maxProjectStartIndex() + 1;
+    if (projectIndicatorButtons.length === count) return;
+    carouselIndicators.replaceChildren();
+    projectIndicatorButtons = Array.from({ length: count }, (_, index) => {
+      const indicator = document.createElement('button');
+      indicator.className = 'carousel-indicator';
+      indicator.type = 'button';
+      indicator.setAttribute('aria-label', `Mostrar posición ${index + 1} de ${count}`);
+      indicator.setAttribute('aria-pressed', 'false');
+      indicator.addEventListener('click', () => {
+        pauseAfterInteraction();
+        goToProject(index);
+      });
+      carouselIndicators.append(indicator);
+      return indicator;
+    });
+  }
 
-function renderTechnology(technology) {
-  const logo = technology.logo
-    ? `<img src="assets/technologies/${technology.logo}" alt="" aria-hidden="true">`
-    : '';
-  return `<span class="tech-chip">${logo}<span>${technology.name}</span></span>`;
-}
+  function scheduleAutoplay() {
+    clearAutoplay();
+    if (
+      !hasCarouselOverflow() ||
+      reducedMotionQuery.matches ||
+      interactionPause ||
+      !carouselVisible ||
+      document.hidden
+    ) return;
 
-document.querySelectorAll('[data-open-project]').forEach((button) => {
-  button.addEventListener('click', () => {
-    const project = projectDetails[button.dataset.openProject];
-    if (!project) return;
-    lastOpenButton = button;
-    dialogNumber.textContent = project.number;
-    dialogTitle.textContent = project.title;
-    const technologies = project.technologies.length
-      ? project.technologies.map(renderTechnology).join('')
-      : '<p class="detail-pending">Tecnologías por confirmar.</p>';
-    const publishedLink = project.url
-      ? `<p><a href="${project.url}" target="_blank" rel="noopener noreferrer">Visitar sitio publicado ↗</a></p>`
-      : '<p class="detail-pending">Repositorio o demostración: pendiente de confirmar.</p>';
-    dialogContent.innerHTML = `
-      <div class="detail-grid">
-        <section><h3>Tipo</h3><p>${project.type}</p></section>
-        <section><h3>Problema</h3><p>${project.problem}</p></section>
-        <section><h3>Solución</h3><p>${project.solution}</p></section>
-        <section><h3>Mi participación</h3><p>${project.participation}</p></section>
-      </div>
-      <section><h3>Tecnologías</h3><div class="detail-techs">${technologies}</div></section>
-      <section><h3>Material visual</h3><p>${project.visual}</p></section>
-      ${publishedLink}
-    `;
-    dialog.showModal();
-    closeDialog.focus();
+    autoplayTimer = window.setTimeout(() => {
+      const positionCount = maxProjectStartIndex() + 1;
+      goToProject((nearestProjectIndex() + 1) % positionCount);
+    }, 6000);
+  }
+
+  function nearestProjectIndex() {
+    const trackLeft = projectTrack.getBoundingClientRect().left;
+    return projectSlides.reduce((nearestIndex, slide, index) => {
+      const distance = Math.abs(slide.getBoundingClientRect().left - trackLeft);
+      const nearestDistance = Math.abs(
+        projectSlides[nearestIndex].getBoundingClientRect().left - trackLeft
+      );
+      return distance < nearestDistance ? index : nearestIndex;
+    }, 0);
+  }
+
+  function pauseAfterInteraction() {
+    interactionPause = true;
+    window.clearTimeout(interactionTimer);
+    interactionTimer = window.setTimeout(() => {
+      interactionPause = false;
+      scheduleAutoplay();
+    }, 750);
+    clearAutoplay();
+  }
+
+  function goToProject(index) {
+    if (!hasCarouselOverflow() || projectSlides.length < 2) return;
+    const positionCount = maxProjectStartIndex() + 1;
+    const nextIndex = ((index % positionCount) + positionCount) % positionCount;
+    if (nextIndex === nearestProjectIndex()) return;
+    const targetLeft = projectTrack.scrollLeft +
+      projectSlides[nextIndex].getBoundingClientRect().left -
+      projectTrack.getBoundingClientRect().left;
+    window.cancelAnimationFrame(scrollAnimationFrame);
+    if (reducedMotionQuery.matches) {
+      projectTrack.scrollLeft = targetLeft;
+      scheduleAutoplay();
+      return;
+    }
+    const startLeft = projectTrack.scrollLeft;
+    const distance = targetLeft - startLeft;
+    const startTime = performance.now();
+    const duration = 600;
+    const animate = (now) => {
+      const progress = Math.min(1, (now - startTime) / duration);
+      const eased = (1 - Math.cos(Math.PI * progress)) / 2;
+      projectTrack.scrollLeft = startLeft + distance * eased;
+      if (progress < 1) scrollAnimationFrame = window.requestAnimationFrame(animate);
+      else scheduleAutoplay();
+    };
+    scrollAnimationFrame = window.requestAnimationFrame(animate);
+  }
+
+  function updateArrowState() {
+    previousProject.disabled = false;
+    nextProject.disabled = false;
+    const activeIndex = nearestProjectIndex();
+    projectIndicatorButtons.forEach((indicator, index) => {
+      indicator.classList.toggle('is-active', index === activeIndex);
+      indicator.setAttribute('aria-pressed', String(index === activeIndex));
+    });
+  }
+
+  function updateCarouselLayout() {
+    const canScroll = hasCarouselOverflow();
+    buildIndicators();
+    carouselControls.hidden = !canScroll;
+    carouselIndicators.hidden = !canScroll;
+    projectTrack.tabIndex = canScroll ? 0 : -1;
+    updateArrowState();
+    if (!canScroll) clearAutoplay();
+    else scheduleAutoplay();
+  }
+
+  previousProject.addEventListener('click', () => {
+    pauseAfterInteraction();
+    goToProject(nearestProjectIndex() - 1);
   });
-});
+  nextProject.addEventListener('click', () => {
+    pauseAfterInteraction();
+    goToProject(nearestProjectIndex() + 1);
+  });
+  projectIndicatorButtons.forEach((indicator, index) => {
+    indicator.addEventListener('click', () => {
+      pauseAfterInteraction();
+      goToProject(index);
+    });
+  });
+  projectTrack.addEventListener('pointerdown', pauseAfterInteraction, { passive: true });
+  projectTrack.addEventListener('pointerup', scheduleAutoplay, { passive: true });
+  projectTrack.addEventListener('pointercancel', scheduleAutoplay, { passive: true });
+  projectCarousel.addEventListener('keydown', (event) => {
+    if (['ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key)) {
+      pauseAfterInteraction();
+    }
+  });
+  projectTrack.addEventListener('wheel', pauseAfterInteraction, { passive: true });
+  projectTrack.addEventListener('touchstart', pauseAfterInteraction, { passive: true });
+  projectTrack.addEventListener('touchend', scheduleAutoplay, { passive: true });
+  projectTrack.addEventListener('scroll', () => {
+    updateArrowState();
+    scheduleAutoplay();
+  }, { passive: true });
+  document.addEventListener('visibilitychange', scheduleAutoplay);
+  reducedMotionQuery.addEventListener('change', (event) => {
+    if (event.matches) {
+      clearAutoplay();
+      window.cancelAnimationFrame(scrollAnimationFrame);
+    }
+    scheduleAutoplay();
+  });
 
-closeDialog.addEventListener('click', () => dialog.close());
-dialog.addEventListener('click', (event) => {
-  if (event.target === dialog) dialog.close();
-});
-dialog.addEventListener('close', () => lastOpenButton?.focus());
+  if ('IntersectionObserver' in window) {
+    const carouselObserver = new IntersectionObserver(([entry]) => {
+      carouselVisible = entry.isIntersecting;
+      scheduleAutoplay();
+    }, { threshold: 0.25 });
+    carouselObserver.observe(projectCarousel);
+  } else {
+    carouselVisible = true;
+  }
+
+  if ('ResizeObserver' in window) {
+    const resizeObserver = new ResizeObserver(updateCarouselLayout);
+    resizeObserver.observe(projectTrack);
+  } else {
+    window.addEventListener('resize', updateCarouselLayout, { passive: true });
+  }
+
+  updateCarouselLayout();
+}
 
 const sectionLinks = [...document.querySelectorAll('.nav-links a')];
 const observedSections = sectionLinks
@@ -203,6 +354,9 @@ function updateActiveNavigation() {
     if (active) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   });
+  const background = getComputedStyle(activeSection).backgroundColor.match(/\d+(?:\.\d+)?/g)?.map(Number) ?? [16, 23, 37];
+  const luminance = (background[0] * 0.2126) + (background[1] * 0.7152) + (background[2] * 0.0722);
+  siteHeader.classList.toggle('is-light', luminance > 150);
 }
 
 let navUpdateQueued = false;
