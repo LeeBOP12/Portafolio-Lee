@@ -81,7 +81,7 @@ body,button,input,textarea,select{font-family:"Manrope",sans-serif}
 .projects.section{padding:var(--section-space) 0}.tools.section{padding:var(--section-space) 0 0}
 .projects .projects-title{margin:0 0 var(--space-4) 76px;color:#101725;font-size:clamp(40px,5vw,64px);font-weight:700;line-height:1;letter-spacing:-.06em}
 .project-carousel{position:relative;min-width:0}
-.project-carousel-layout{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;gap:24px}
+.project-carousel-layout{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;align-items:center;gap:24px}
 .project-track{display:flex;align-items:stretch;gap:var(--grid-gap);min-width:0;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:6px 0}
 .project-track::-webkit-scrollbar{display:none}
 .project-track:focus-visible{outline:2px solid var(--blue);outline-offset:5px;border-radius:3px}
@@ -101,20 +101,25 @@ body,button,input,textarea,select{font-family:"Manrope",sans-serif}
 .project-info h3{margin:12px 0 8px;color:#101725;font-size:clamp(21px,1.9vw,26px);line-height:1.22}
 .project-info>p{min-height:calc(1.55em * 3);font-size:16px;line-height:1.55}
 .project-info .project-actions{width:100%;display:flex;flex-wrap:wrap;gap:var(--space-1);margin-top:auto;padding-top:20px}
-.project-info .project-actions .button-dark,.project-info .project-actions .button-outline{border-color:#182233;background:#182233;color:#f5f7fb}
-.project-info .project-actions .button-dark:hover,.project-info .project-actions .button-outline:hover{border-color:#25344a;background:#25344a;color:#fff}
-.project-info .button{min-height:42px;font-size:14px}
+.project-info .project-actions .button{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:44px;min-height:44px;padding-inline:15px;border:1px solid transparent;border-radius:7px;font-size:14px;font-weight:650;transition:color .2s ease,background-color .2s ease,border-color .2s ease,transform .2s ease}
+.project-info .project-actions .button-dark{border-color:#182233;background:#182233;color:#f5f7fb}
+.project-info .project-actions .button-dark:hover{border-color:#25344a;background:#25344a;color:#fff}
+.project-info .project-actions .button-outline{border-color:#cbd3df;background:transparent;color:#101725}
+.project-info .project-actions .button-outline:hover{border-color:#b9c9ee;background:#e0e8fa;color:#101725}
+.project-info .project-actions .button svg,.project-info .project-actions .button img{display:block;width:18px;height:18px;flex:none;object-fit:contain}
+.project-info .project-actions .button:focus-visible{outline:3px solid #85A6FF;outline-offset:3px}
+.project-info .button{min-height:44px;font-size:14px}
 .project-tech-list{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:18px 0 0}
 .project-tech-list .tech-chip{display:inline-flex;align-items:center;gap:7px;min-height:28px;padding:0;border:0;background:transparent;color:#334155;font-size:14px;line-height:1.2}
 .project-tech-list .tech-chip img{width:20px;height:20px;object-fit:contain}
 .project-carousel-layout[hidden],.project-carousel-indicators[hidden]{display:none}
-.carousel-arrow{display:grid;align-self:start;width:52px;height:52px;min-height:52px;margin-top:90px;place-items:center;flex:none;border:1px solid #182233;border-radius:10px;background:#182233;color:#f5f7fb;line-height:1;cursor:pointer;transition:opacity .2s ease,transform .2s ease}
-.carousel-arrow svg{display:block;width:24px;height:24px;transition:transform .2s ease}
-.carousel-arrow:hover{background:#182233;color:#fff}
+.carousel-arrow{display:grid;align-self:start;justify-self:center;width:56px;height:56px;min-height:56px;margin-top:88px;place-items:center;flex:none;border:1px solid transparent;border-radius:8px;background:transparent;color:#2449C4;line-height:1;cursor:pointer;transition:background-color .2s ease,transform .2s ease}
+.carousel-arrow svg{display:block;width:34px;height:34px;transition:transform .2s ease}
+.carousel-arrow:hover{border-color:transparent;background:#E0E8FA;color:#2449C4}
 .carousel-arrow[data-carousel-previous]:hover svg{transform:translateX(-3px)}
 .carousel-arrow[data-carousel-next]:hover svg{transform:translateX(3px)}
-.carousel-arrow:active{transform:scale(.97)}
-.carousel-arrow:disabled{background:#182233;color:#f5f7fb;cursor:not-allowed;opacity:.38}
+.carousel-arrow:active{transform:scale(.98)}
+.carousel-arrow:disabled{background:transparent;color:#2449C4;cursor:not-allowed;opacity:.55}
 .carousel-arrow:focus-visible{outline:3px solid #85A6FF;outline-offset:3px}
 .project-carousel-indicators{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:20px}
 .carousel-indicator{display:grid;width:24px;height:24px;padding:0;place-items:center;border:0;border-radius:999px;background:transparent;cursor:pointer}
@@ -154,4 +159,4 @@ body,button,input,textarea,select{font-family:"Manrope",sans-serif}
 @media(max-width:700px){.site-header.is-compact{inset:0 0 auto}.site-header.is-compact .nav{width:100%;min-height:58px;padding-inline:18px;border-radius:0}}
 @media(prefers-reduced-motion:reduce){.site-header,.site-header .nav{transition:none}}
 
-@media(max-width:700px){.projects .projects-title{margin-left:54px}.project-carousel-layout{grid-template-columns:44px minmax(0,1fr) 44px;gap:10px}.carousel-arrow{width:44px;height:44px;min-height:44px;margin-top:82px;border-radius:9px}.project-art{height:196px;min-height:196px;flex-basis:196px}.project-info{padding-top:16px}.project-info>p{min-height:0;font-size:15px}.project-tech-list{gap:10px 12px}.project-tech-list .tech-chip{font-size:12px}.project-tech-list .tech-chip img{width:18px;height:18px}.project-carousel-indicators{margin-top:16px}}
+@media(max-width:700px){.projects .projects-title{margin-left:66px}.project-carousel-layout{grid-template-columns:56px minmax(0,1fr) 56px;gap:10px}.carousel-arrow{width:56px;height:56px;min-height:56px;margin-top:76px;border-radius:8px}.project-art{height:196px;min-height:196px;flex-basis:196px}.project-info{padding-top:16px}.project-info>p{min-height:0;font-size:15px}.project-tech-list{gap:10px 12px}.project-tech-list .tech-chip{font-size:12px}.project-tech-list .tech-chip img{width:18px;height:18px}.project-carousel-indicators{margin-top:16px}}

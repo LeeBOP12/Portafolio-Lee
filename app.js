@@ -154,7 +154,8 @@ if (projectCarousel) {
   let carouselVisible = false;
   let autoplayTimer;
   let interactionTimer;
-  let scrollAnimationFrame;
+  let scrollAnimationFrame = null;
+  let originalScrollSnapType = null;
 
   const hasCarouselOverflow = () => projectTrack.scrollWidth > projectTrack.clientWidth + 2;
   const clearAutoplay = () => window.clearTimeout(autoplayTimer);
@@ -228,26 +229,39 @@ if (projectCarousel) {
     if (!hasCarouselOverflow() || projectSlides.length < 2) return;
     const positionCount = maxProjectStartIndex() + 1;
     const nextIndex = ((index % positionCount) + positionCount) % positionCount;
-    if (nextIndex === nearestProjectIndex()) return;
+    if (nextIndex === nearestProjectIndex() && scrollAnimationFrame === null) return;
     const targetLeft = projectTrack.scrollLeft +
       projectSlides[nextIndex].getBoundingClientRect().left -
       projectTrack.getBoundingClientRect().left;
-    window.cancelAnimationFrame(scrollAnimationFrame);
+    if (scrollAnimationFrame !== null) window.cancelAnimationFrame(scrollAnimationFrame);
     if (reducedMotionQuery.matches) {
+      scrollAnimationFrame = null;
+      if (originalScrollSnapType !== null) {
+        projectTrack.style.scrollSnapType = originalScrollSnapType;
+        originalScrollSnapType = null;
+      }
       projectTrack.scrollLeft = targetLeft;
       scheduleAutoplay();
       return;
     }
+    if (originalScrollSnapType === null) originalScrollSnapType = projectTrack.style.scrollSnapType;
+    projectTrack.style.scrollSnapType = 'none';
     const startLeft = projectTrack.scrollLeft;
     const distance = targetLeft - startLeft;
     const startTime = performance.now();
-    const duration = 600;
+    const duration = 900;
     const animate = (now) => {
       const progress = Math.min(1, (now - startTime) / duration);
       const eased = (1 - Math.cos(Math.PI * progress)) / 2;
       projectTrack.scrollLeft = startLeft + distance * eased;
       if (progress < 1) scrollAnimationFrame = window.requestAnimationFrame(animate);
-      else scheduleAutoplay();
+      else {
+        scrollAnimationFrame = null;
+        projectTrack.scrollLeft = targetLeft;
+        projectTrack.style.scrollSnapType = originalScrollSnapType;
+        originalScrollSnapType = null;
+        scheduleAutoplay();
+      }
     };
     scrollAnimationFrame = window.requestAnimationFrame(animate);
   }
@@ -306,7 +320,12 @@ if (projectCarousel) {
   reducedMotionQuery.addEventListener('change', (event) => {
     if (event.matches) {
       clearAutoplay();
-      window.cancelAnimationFrame(scrollAnimationFrame);
+      if (scrollAnimationFrame !== null) window.cancelAnimationFrame(scrollAnimationFrame);
+      scrollAnimationFrame = null;
+      if (originalScrollSnapType !== null) {
+        projectTrack.style.scrollSnapType = originalScrollSnapType;
+        originalScrollSnapType = null;
+      }
     }
     scheduleAutoplay();
   });
