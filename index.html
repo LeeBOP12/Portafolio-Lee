@@ -117,21 +117,71 @@
       </div>
     </section>
 
-    <section class="tools section" id="herramientas" aria-labelledby="tools-title">
-      <div class="wrap">
-        <div class="section-heading"><p class="eyebrow"><span>03</span> / STACK</p><p class="heading-note">Tecnologías y conocimientos</p></div>
-        <div class="tools-intro"><h2 id="tools-title">Las herramientas<br>para <em>hacerlo posible.</em></h2><p>Un mapa de tecnologías y áreas que forman parte de mi aprendizaje y trabajo.</p></div>
-        <div class="tool-grid">
-          <article class="tool-group"><span class="tool-number">01</span><h3>Backend</h3><div class="tool-items"><span class="tech-chip"><img src="assets/technologies/java-original.svg" alt="" aria-hidden="true"><span>Java</span></span><span class="tech-chip"><img src="assets/technologies/spring.svg" alt="" aria-hidden="true"><span>Spring Boot</span></span><span class="tech-text">REST</span><span class="tech-text">JPA</span></div></article>
-          <article class="tool-group"><span class="tool-number">02</span><h3>Frontend</h3><div class="tool-items"><span class="tech-chip"><img src="assets/technologies/html5.svg" alt="" aria-hidden="true"><span>HTML</span></span><span class="tech-chip"><img src="assets/technologies/css3-original.svg" alt="" aria-hidden="true"><span>CSS</span></span><span class="tech-chip"><img src="assets/technologies/javascript.svg" alt="" aria-hidden="true"><span>JavaScript</span></span><span class="tech-chip"><img src="assets/technologies/angular.svg" alt="" aria-hidden="true"><span>Angular</span></span></div></article>
-          <article class="tool-group"><span class="tool-number">03</span><h3>Bases de datos</h3><div class="tool-items"><span class="tech-chip"><img src="assets/technologies/mysql.svg" alt="" aria-hidden="true"><span>MySQL</span></span><span class="tech-chip"><img src="assets/technologies/oracle-original.svg" alt="" aria-hidden="true"><span>Oracle</span></span><span class="tech-text">SQL</span></div></article>
-          <article class="tool-group"><span class="tool-number">04</span><h3>Infraestructura</h3><div class="tool-items"><span class="tech-chip"><img src="assets/technologies/docker.svg" alt="" aria-hidden="true"><span>Docker</span></span><span class="tech-chip"><img src="assets/technologies/cloudflare.svg" alt="" aria-hidden="true"><span>Cloudflare</span></span><span class="tech-chip"><img src="assets/technologies/netlify.svg" alt="" aria-hidden="true"><span>Netlify</span></span></div></article>
-          <article class="tool-group"><span class="tool-number">05</span><h3>Ingeniería de software</h3><div class="tool-items"><span class="tech-text">UML</span><span class="tech-text">Requerimientos</span><span class="tech-text">Análisis y diseño</span></div></article>
-          <article class="tool-group"><span class="tool-number">06</span><h3>Herramientas</h3><div class="tool-items"><span class="tech-chip"><img src="assets/technologies/git.svg" alt="" aria-hidden="true"><span>Git</span></span><span class="tech-chip"><img src="assets/technologies/github.svg" alt="" aria-hidden="true"><span>GitHub</span></span><span class="tech-text">Codex</span></div></article>
+      <section class="tools section" id="herramientas" aria-labelledby="tools-title">
+        <div class="wrap">
+          <div class="tools-heading-row">
+            <h2 class="tools-title" id="tools-title">Stack tecnológico</h2>
+            <button class="tool-map-toggle" type="button" data-tool-toggle aria-pressed="false">Pausar rotación</button>
+          </div>
+          <div class="tool-map" data-tool-map aria-label="Mapa de tecnologías">
+            <div class="tool-map-window" data-tool-window>
+              <div class="tool-map-track" data-tool-track>
+                <article class="tool-map-slide" data-tool-slide aria-labelledby="tool-category-backend">
+                  <h3 id="tool-category-backend">Backend</h3>
+                  <div class="tool-network" role="list" aria-label="Tecnologías de backend">
+                    <div class="tool-node" role="listitem"><span class="tool-node-mark"><img src="assets/technologies/java-original.svg" alt="" aria-hidden="true"></span><span>Java</span></div>
+                    <div class="tool-node" role="listitem"><span class="tool-node-mark"><img src="assets/technologies/spring.svg" alt="" aria-hidden="true"></span><span>Spring Boot</span></div>
+                    <div class="tool-node" role="listitem"><span class="tool-node-mark tool-wordmark">REST</span><span>REST</span></div>
+                    <div class="tool-node" role="listitem"><span class="tool-node-mark tool-wordmark">JPA</span><span>JPA</span></div>
+                  </div>
+                </article>
+                <article class="tool-map-slide" data-tool-slide aria-labelledby="tool-category-frontend" aria-hidden="true">
+                  <h3 id="tool-category-frontend">Frontend</h3>
+                  <div class="tool-network" role="list" aria-label="Tecnologías de frontend">
+                    <div class="tool-node" role="listitem"><span class="tool-node-mark"><img src="assets/technologies/html5.svg" alt="" aria-hidden="true"></span><span>HTML</span></div>
+                    <div class="tool-node" role="listitem"><span class="tool-node-mark"><img src="assets/technologies/css3-original.svg" alt="" aria-hidden="true"></span><span>CSS</span></div>
+                    <div class="tool-node" role="listitem"><span class="tool-node-mark"><img src="assets/technologies/javascript.svg" alt="" aria-hidden="true"></span><span>JavaScript</span></div>
+                    <div class="tool-node" role="listitem"><span class="tool-node-mark"><img src="assets/technologies/angular.svg" alt="" aria-hidden="true"></span><span>Angular</span></div>
+                  </div>
+                </article>
+                <article class="tool-map-slide" data-tool-slide aria-labelledby="tool-category-databases" aria-hidden="true">
+                  <h3 id="tool-category-databases">Bases de datos</h3>
+                  <div class="tool-network" role="list" aria-label="Tecnologías de bases de datos">
+                    <div class="tool-node" role="listitem"><span class="tool-node-mark"><img src="assets/technologies/mysql.svg" alt="" aria-hidden="true"></span><span>MySQL</span></div>
+                    <div class="tool-node" role="listitem"><span class="tool-node-mark"><img src="assets/technologies/oracle-original.svg" alt="" aria-hidden="true"></span><span>Oracle</span></div>
+                    <div class="tool-node" role="listitem"><span class="tool-node-mark tool-wordmark">SQL</span><span>SQL</span></div>
+                  </div>
+                </article>
+                <article class="tool-map-slide" data-tool-slide aria-labelledby="tool-category-infrastructure" aria-hidden="true">
+                  <h3 id="tool-category-infrastructure">Infraestructura</h3>
+                  <div class="tool-network" role="list" aria-label="Tecnologías de infraestructura">
+                    <div class="tool-node" role="listitem"><span class="tool-node-mark"><img src="assets/technologies/docker.svg" alt="" aria-hidden="true"></span><span>Docker</span></div>
+                    <div class="tool-node" role="listitem"><span class="tool-node-mark"><img src="assets/technologies/cloudflare.svg" alt="" aria-hidden="true"></span><span>Cloudflare</span></div>
+                    <div class="tool-node" role="listitem"><span class="tool-node-mark"><img src="assets/technologies/netlify.svg" alt="" aria-hidden="true"></span><span>Netlify</span></div>
+                  </div>
+                </article>
+                <article class="tool-map-slide" data-tool-slide aria-labelledby="tool-category-engineering" aria-hidden="true">
+                  <h3 id="tool-category-engineering">Ingeniería de software</h3>
+                  <div class="tool-network" role="list" aria-label="Conceptos de ingeniería de software">
+                    <div class="tool-node" role="listitem"><span class="tool-node-mark tool-wordmark">UML</span><span>UML</span></div>
+                    <div class="tool-node" role="listitem"><span class="tool-node-mark tool-wordmark tool-wordmark-long">Requerimientos</span><span>Requerimientos</span></div>
+                    <div class="tool-node" role="listitem"><span class="tool-node-mark tool-wordmark tool-wordmark-long">Análisis<br>y diseño</span><span>Análisis y diseño</span></div>
+                  </div>
+                </article>
+                <article class="tool-map-slide" data-tool-slide aria-labelledby="tool-category-tools" aria-hidden="true">
+                  <h3 id="tool-category-tools">Herramientas</h3>
+                  <div class="tool-network" role="list" aria-label="Herramientas">
+                    <div class="tool-node" role="listitem"><span class="tool-node-mark"><img src="assets/technologies/git.svg" alt="" aria-hidden="true"></span><span>Git</span></div>
+                    <div class="tool-node" role="listitem"><span class="tool-node-mark"><img src="assets/technologies/github.svg" alt="" aria-hidden="true"></span><span>GitHub</span></div>
+                    <div class="tool-node" role="listitem"><span class="tool-node-mark tool-wordmark">Codex</span><span>Codex</span></div>
+                  </div>
+                </article>
+              </div>
+            </div>
+            <div class="tool-map-progress" aria-hidden="true"><span data-tool-progress></span></div>
+          </div>
         </div>
-        <div class="learning-strip"><div><span class="learning-mark">↗</span><div><span class="meta-label">EXPLORANDO</span><h3>En aprendizaje</h3></div></div><div class="learning-tags"><span class="tech-chip"><img src="assets/technologies/n8n.svg" alt="" aria-hidden="true"><span>n8n</span></span><span>Automatización</span></div><p>Aprendiendo nuevas formas de conectar herramientas y simplificar tareas.</p></div>
-      </div>
-    </section>
+      </section>
 
     <section class="contact section-dark" id="contacto" aria-labelledby="contact-title"><div class="contact-grid" aria-hidden="true"></div><div class="wrap contact-inner"><div class="section-heading"><p class="eyebrow light"><span>04</span> / CONTACTO</p><p class="heading-note">Una conversación puede ser el inicio</p></div><div class="contact-main"><p class="contact-overline">¿TIENES UNA IDEA O UNA OPORTUNIDAD?</p><h2 id="contact-title">Hablemos de<br><em>lo que sigue.</em></h2><p>Estoy abierto a conversar sobre prácticas, proyectos y oportunidades para seguir aprendiendo.</p><span class="button button-blue button-pending" title="Añade tu correo para activar este enlace">Correo por añadir <span>—</span></span></div><div class="contact-links"><span class="pending-link" title="Enlace pendiente de confirmar"><span>GitHub</span><b>—</b></span><span class="pending-link" title="Enlace pendiente de confirmar"><span>LinkedIn</span><b>—</b></span><span class="pending-link" title="Correo pendiente de confirmar"><span>Correo</span><b>—</b></span><span class="resume-link" title="Añade el archivo de currículum para activar el enlace"><span>Currículum</span><b>—</b></span></div></div></section>
   </main>
