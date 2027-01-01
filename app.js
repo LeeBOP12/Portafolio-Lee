@@ -369,6 +369,8 @@ if (projectCarousel) {
 }
 
 const sectionLinks = [...document.querySelectorAll('.nav-links a')];
+const copyrightYear = document.querySelector('#copyright-year');
+if (copyrightYear) copyrightYear.textContent = new Date().getFullYear();
 
 const observedSections = sectionLinks
   .map((link) => document.querySelector(link.getAttribute('href')))
