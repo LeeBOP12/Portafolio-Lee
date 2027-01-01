@@ -148,9 +148,11 @@ if (projectCarousel) {
   const carouselIndicators = projectCarousel.querySelector('[data-carousel-indicators]');
   const previousProject = projectCarousel.querySelector('[data-carousel-previous]');
   const nextProject = projectCarousel.querySelector('[data-carousel-next]');
+  const autoplayToggle = projectCarousel.querySelector('[data-carousel-autoplay-toggle]');
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   let projectIndicatorButtons = [];
   let interactionPause = false;
+  let autoplayEnabled = !reducedMotionQuery.matches;
   let carouselVisible = false;
   let autoplayTimer;
   let interactionTimer;
@@ -159,6 +161,12 @@ if (projectCarousel) {
 
   const hasCarouselOverflow = () => projectTrack.scrollWidth > projectTrack.clientWidth + 2;
   const clearAutoplay = () => window.clearTimeout(autoplayTimer);
+
+  function updateAutoplayToggle() {
+    const paused = !autoplayEnabled;
+    autoplayToggle.setAttribute('aria-pressed', String(paused));
+    autoplayToggle.textContent = paused ? 'Reanudar avance automático' : 'Pausar avance automático';
+  }
 
   function maxProjectStartIndex() {
     const firstCard = projectSlides[0];
@@ -193,6 +201,7 @@ if (projectCarousel) {
     if (
       !hasCarouselOverflow() ||
       reducedMotionQuery.matches ||
+      !autoplayEnabled ||
       interactionPause ||
       !carouselVisible ||
       document.hidden
@@ -281,6 +290,7 @@ if (projectCarousel) {
     buildIndicators();
     carouselControls.hidden = !canScroll;
     carouselIndicators.hidden = !canScroll;
+    autoplayToggle.hidden = !canScroll;
     projectTrack.tabIndex = canScroll ? 0 : -1;
     updateArrowState();
     if (!canScroll) clearAutoplay();
@@ -294,6 +304,11 @@ if (projectCarousel) {
   nextProject.addEventListener('click', () => {
     pauseAfterInteraction();
     goToProject(nearestProjectIndex() + 1);
+  });
+  autoplayToggle.addEventListener('click', () => {
+    autoplayEnabled = !autoplayEnabled;
+    updateAutoplayToggle();
+    scheduleAutoplay();
   });
   projectIndicatorButtons.forEach((indicator, index) => {
     indicator.addEventListener('click', () => {
@@ -319,6 +334,7 @@ if (projectCarousel) {
   document.addEventListener('visibilitychange', scheduleAutoplay);
   reducedMotionQuery.addEventListener('change', (event) => {
     if (event.matches) {
+      autoplayEnabled = false;
       clearAutoplay();
       if (scrollAnimationFrame !== null) window.cancelAnimationFrame(scrollAnimationFrame);
       scrollAnimationFrame = null;
@@ -327,6 +343,7 @@ if (projectCarousel) {
         originalScrollSnapType = null;
       }
     }
+    updateAutoplayToggle();
     scheduleAutoplay();
   });
 
@@ -348,115 +365,10 @@ if (projectCarousel) {
   }
 
   updateCarouselLayout();
+  updateAutoplayToggle();
 }
 
 const sectionLinks = [...document.querySelectorAll('.nav-links a')];
-
-const toolMap = document.querySelector('[data-tool-map]');
-if (toolMap) {
-  const toolTrack = toolMap.querySelector('[data-tool-track]');
-  const toolSlides = [...toolMap.querySelectorAll('[data-tool-slide]')];
-  const toolProgress = toolMap.querySelector('[data-tool-progress]');
-  const toolToggle = document.querySelector('[data-tool-toggle]');
-  const toolReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const toolInterval = 5000;
-  let toolIndex = 0;
-  let toolTimer = null;
-  let toolStartedAt = 0;
-  let toolRemaining = toolInterval;
-  let toolUserPaused = false;
-  let toolMotionOptIn = false;
-  let toolProgressFrame = null;
-
-  function toolCanRun() {
-    return !document.hidden && (!toolReducedMotion.matches || toolMotionOptIn) && !toolUserPaused;
-  }
-
-  function setToolControlLabel() {
-    const running = toolCanRun();
-    toolToggle.setAttribute('aria-pressed', String(!running));
-    toolToggle.textContent = running
-      ? 'Pausar rotación'
-      : (toolReducedMotion.matches && !toolMotionOptIn ? 'Activar rotación' : 'Reanudar rotación');
-  }
-
-  function setToolSlide(index) {
-    toolIndex = (index + toolSlides.length) % toolSlides.length;
-    toolTrack.style.transform = `translateX(-${toolIndex * 100}%)`;
-    toolSlides.forEach((slide, slideIndex) => {
-      slide.setAttribute('aria-hidden', String(slideIndex !== toolIndex));
-    });
-  }
-
-  function stopToolTimer({ preserveProgress = true } = {}) {
-    window.clearTimeout(toolTimer);
-    toolTimer = null;
-    if (toolProgressFrame !== null) {
-      window.cancelAnimationFrame(toolProgressFrame);
-      toolProgressFrame = null;
-    }
-    if (preserveProgress && toolStartedAt) {
-      toolRemaining = Math.max(0, toolRemaining - (performance.now() - toolStartedAt));
-    }
-    const elapsed = 1 - (toolRemaining / toolInterval);
-    toolProgress.style.transition = 'none';
-    toolProgress.style.transform = `scaleX(${Math.min(1, Math.max(0, elapsed))})`;
-    toolStartedAt = 0;
-  }
-
-  function startToolTimer() {
-    window.clearTimeout(toolTimer);
-    if (!toolCanRun()) {
-      setToolControlLabel();
-      return;
-    }
-    if (toolRemaining <= 0 || toolRemaining > toolInterval) toolRemaining = toolInterval;
-    toolStartedAt = performance.now();
-    toolProgress.style.transition = 'none';
-    toolProgress.style.transform = `scaleX(${1 - toolRemaining / toolInterval})`;
-    toolProgressFrame = window.requestAnimationFrame(() => {
-      toolProgressFrame = null;
-      toolProgress.style.transition = `transform ${toolRemaining}ms linear`;
-      toolProgress.style.transform = 'scaleX(1)';
-    });
-    toolTimer = window.setTimeout(() => {
-      toolTimer = null;
-      setToolSlide(toolIndex + 1);
-      toolRemaining = toolInterval;
-      startToolTimer();
-    }, toolRemaining);
-    setToolControlLabel();
-  }
-
-  function syncToolAutoplay() {
-    if (toolCanRun()) {
-      if (toolTimer === null) startToolTimer();
-    } else {
-      stopToolTimer();
-      setToolControlLabel();
-    }
-  }
-
-  toolToggle.addEventListener('click', () => {
-    if (toolReducedMotion.matches && !toolMotionOptIn) {
-      toolMotionOptIn = true;
-      toolUserPaused = false;
-    } else {
-      toolUserPaused = toolCanRun();
-    }
-    syncToolAutoplay();
-  });
-  toolReducedMotion.addEventListener('change', (event) => {
-    if (event.matches) {
-      toolMotionOptIn = false;
-      toolUserPaused = false;
-    }
-    syncToolAutoplay();
-  });
-  document.addEventListener('visibilitychange', syncToolAutoplay);
-  setToolSlide(0);
-  syncToolAutoplay();
-}
 
 const observedSections = sectionLinks
   .map((link) => document.querySelector(link.getAttribute('href')))
@@ -501,7 +413,7 @@ window.addEventListener('pageshow', updateActiveNavigation);
 updateActiveNavigation();
 
 if ('IntersectionObserver' in window) {
-  const revealItems = document.querySelectorAll('.section-heading, .about-copy, .about-avatar, .about-highlights, .project-card, .tools-heading-row, .tool-map, .contact-main');
+  const revealItems = document.querySelectorAll('.section-heading, .about-copy, .about-avatar, .about-highlights, .project-card, .technology-category, .contact-main');
   revealItems.forEach((item) => item.classList.add('reveal'));
   const revealObserver = new IntersectionObserver((entries, observer) => {
     entries.forEach((entry) => {
