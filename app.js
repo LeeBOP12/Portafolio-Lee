@@ -351,6 +351,17 @@ if (projectCarousel) {
 }
 
 const sectionLinks = [...document.querySelectorAll('.nav-links a')];
+const contactEmailButton = document.querySelector('[data-contact-email]');
+const professionalEmail = contactEmailButton?.dataset.contactEmail.trim();
+if (contactEmailButton && professionalEmail) {
+  const emailLink = document.createElement('a');
+  emailLink.className = contactEmailButton.className;
+  emailLink.href = `mailto:${professionalEmail}`;
+  emailLink.setAttribute('aria-label', 'Enviar correo profesional');
+  emailLink.innerHTML = contactEmailButton.innerHTML;
+  contactEmailButton.replaceWith(emailLink);
+}
+
 const copyrightYear = document.querySelector('#copyright-year');
 if (copyrightYear) copyrightYear.textContent = new Date().getFullYear();
 
