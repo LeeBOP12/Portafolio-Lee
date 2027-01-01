@@ -148,11 +148,9 @@ if (projectCarousel) {
   const carouselIndicators = projectCarousel.querySelector('[data-carousel-indicators]');
   const previousProject = projectCarousel.querySelector('[data-carousel-previous]');
   const nextProject = projectCarousel.querySelector('[data-carousel-next]');
-  const autoplayToggle = projectCarousel.querySelector('[data-carousel-autoplay-toggle]');
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   let projectIndicatorButtons = [];
   let interactionPause = false;
-  let autoplayEnabled = !reducedMotionQuery.matches;
   let carouselVisible = false;
   let autoplayTimer;
   let interactionTimer;
@@ -161,12 +159,6 @@ if (projectCarousel) {
 
   const hasCarouselOverflow = () => projectTrack.scrollWidth > projectTrack.clientWidth + 2;
   const clearAutoplay = () => window.clearTimeout(autoplayTimer);
-
-  function updateAutoplayToggle() {
-    const paused = !autoplayEnabled;
-    autoplayToggle.setAttribute('aria-pressed', String(paused));
-    autoplayToggle.textContent = paused ? 'Reanudar avance automático' : 'Pausar avance automático';
-  }
 
   function maxProjectStartIndex() {
     const firstCard = projectSlides[0];
@@ -201,7 +193,6 @@ if (projectCarousel) {
     if (
       !hasCarouselOverflow() ||
       reducedMotionQuery.matches ||
-      !autoplayEnabled ||
       interactionPause ||
       !carouselVisible ||
       document.hidden
@@ -290,7 +281,6 @@ if (projectCarousel) {
     buildIndicators();
     carouselControls.hidden = !canScroll;
     carouselIndicators.hidden = !canScroll;
-    autoplayToggle.hidden = !canScroll;
     projectTrack.tabIndex = canScroll ? 0 : -1;
     updateArrowState();
     if (!canScroll) clearAutoplay();
@@ -304,11 +294,6 @@ if (projectCarousel) {
   nextProject.addEventListener('click', () => {
     pauseAfterInteraction();
     goToProject(nearestProjectIndex() + 1);
-  });
-  autoplayToggle.addEventListener('click', () => {
-    autoplayEnabled = !autoplayEnabled;
-    updateAutoplayToggle();
-    scheduleAutoplay();
   });
   projectIndicatorButtons.forEach((indicator, index) => {
     indicator.addEventListener('click', () => {
@@ -334,7 +319,6 @@ if (projectCarousel) {
   document.addEventListener('visibilitychange', scheduleAutoplay);
   reducedMotionQuery.addEventListener('change', (event) => {
     if (event.matches) {
-      autoplayEnabled = false;
       clearAutoplay();
       if (scrollAnimationFrame !== null) window.cancelAnimationFrame(scrollAnimationFrame);
       scrollAnimationFrame = null;
@@ -343,7 +327,6 @@ if (projectCarousel) {
         originalScrollSnapType = null;
       }
     }
-    updateAutoplayToggle();
     scheduleAutoplay();
   });
 
@@ -365,7 +348,6 @@ if (projectCarousel) {
   }
 
   updateCarouselLayout();
-  updateAutoplayToggle();
 }
 
 const sectionLinks = [...document.querySelectorAll('.nav-links a')];
